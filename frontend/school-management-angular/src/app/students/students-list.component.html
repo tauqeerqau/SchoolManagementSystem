@@ -9,7 +9,9 @@
       @if (!loading() && !errorMessage()) {
         <span class="record-count">{{ students().length }} records</span>
       }
-      <a class="add-link" routerLink="/students/new">Add Student</a>
+      @if (canCreateStudents) {
+        <a class="add-link" routerLink="/students/new">Add Student</a>
+      }
     </div>
   </header>
 

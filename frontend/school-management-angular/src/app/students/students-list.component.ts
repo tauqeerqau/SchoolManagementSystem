@@ -4,6 +4,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { StudentService } from './student.service';
 import { Student } from './student.model';
+import { AuthenticationService } from '../auth/authentication.service';
 
 @Component({
   selector: 'app-students-list',
@@ -14,10 +15,12 @@ import { Student } from './student.model';
 })
 export class StudentsListComponent implements OnInit {
   private readonly studentService = inject(StudentService);
+  private readonly authentication = inject(AuthenticationService);
 
   readonly students = signal<Student[]>([]);
   readonly loading = signal(true);
   readonly errorMessage = signal('');
+  readonly canCreateStudents = this.authentication.hasAnyRole(['Admin']);
 
   ngOnInit(): void {
     this.studentService.getStudents().subscribe({

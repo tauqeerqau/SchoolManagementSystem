@@ -1,1 +1,10 @@
+@if (authentication.isAuthenticated()) {
+  <header class="app-header">
+    <a class="brand" routerLink="/students">School Management</a>
+    <div class="account">
+      <span>{{ authentication.currentUser()?.firstName }} {{ authentication.currentUser()?.lastName }}</span>
+      <button type="button" (click)="logout()">Sign out</button>
+    </div>
+  </header>
+}
 <router-outlet />

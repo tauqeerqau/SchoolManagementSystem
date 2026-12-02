@@ -1,1 +1,5 @@
 :host { display: block; min-height: 100vh; }
+.app-header { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 5vw; background: #17283d; color: #fff; }
+.brand { color: #fff; font-weight: 700; text-decoration: none; }
+.account { display: flex; align-items: center; gap: 18px; }
+.account button { padding: 8px 12px; border: 1px solid #ffffff80; border-radius: 6px; background: transparent; color: #fff; font: inherit; cursor: pointer; }
