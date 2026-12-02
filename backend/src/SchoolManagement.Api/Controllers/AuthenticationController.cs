@@ -1,12 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Asp.Versioning;
+using Microsoft.AspNetCore.RateLimiting;
 using SchoolManagement.Api.Authentication;
 using SchoolManagement.Application.Authentication;
 
 namespace SchoolManagement.Api.Controllers;
 
 [ApiController]
-[Route("api/auth")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/auth")]
 public sealed class AuthenticationController(
     RegisterStudent registerStudent,
     AuthenticateUser authenticateUser,
@@ -14,6 +17,7 @@ public sealed class AuthenticationController(
 {
     [HttpPost("login")]
     [AllowAnonymous]
+    [EnableRateLimiting("LoginPolicy")]
     [ProducesResponseType<LoginApiResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Login(
@@ -51,6 +55,7 @@ public sealed class AuthenticationController(
 
     [HttpPost("register")]
     [AllowAnonymous]
+    [EnableRateLimiting("RegistrationPolicy")]
     [ProducesResponseType<StudentRegistrationResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

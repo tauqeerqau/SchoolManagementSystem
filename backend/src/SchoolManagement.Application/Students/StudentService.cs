@@ -5,12 +5,15 @@ namespace SchoolManagement.Application.Students;
 public sealed class StudentService(
     IStudentStore studentStore) : IStudentService
 {
-    public async Task<IReadOnlyList<StudentDto>> GetAllAsync(
-        CancellationToken cancellationToken)
-    {
-        var students = await studentStore.GetAllAsync(cancellationToken);
-        return students.Select(StudentDto.FromStudent).ToArray();
-    }
+    public Task<IReadOnlyList<StudentDto>> GetAllAsync(
+        StudentListQuery query,
+        CancellationToken cancellationToken) =>
+        studentStore.GetAllAsync(query, cancellationToken);
+
+    public Task<StudentPage> SearchAsync(
+        StudentSearchQuery query,
+        CancellationToken cancellationToken) =>
+        studentStore.SearchAsync(query, cancellationToken);
 
     public async Task<StudentDto?> GetByIdAsync(
         int studentId,

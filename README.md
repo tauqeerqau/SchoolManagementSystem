@@ -44,6 +44,21 @@ The backend separates API, application, domain, and infrastructure responsibilit
 - Backend unit and integration test projects
 - Angular student list, detail, and add-student screens
 
+## API rate limiting
+
+The API uses ASP.NET Core's built-in in-memory rate limiter to reduce excessive request traffic. Policies are applied per client IP address:
+
+| Policy | Algorithm and limit | Endpoints |
+| --- | --- | --- |
+| `LoginPolicy` | Fixed window: 5 requests per minute | `POST /api/v1/auth/login` |
+| `RegistrationPolicy` | Fixed window: 3 requests per minute | `POST /api/v1/auth/register` |
+| `StudentReadPolicy` | Sliding window: 30 requests per minute, split into 6 segments | `GET /api/v1/students` and `GET /api/v1/students/{id}` |
+| `EnrollmentPolicy` | Token bucket: capacity 10, replenishes 10 tokens per minute | `POST /api/v1/enrollments` |
+
+All policies reject excess requests without queuing them. A rejected request receives HTTP `429 Too Many Requests` with a ProblemDetails response. When the limiter can estimate when capacity will return, the response includes a `Retry-After` header in seconds.
+
+Limiter state is held in each API process. With multiple API instances, each instance has its own counters, so the effective limit can multiply across instances and requests may be distributed between independent counters. A shared, distributed limiter is needed when limits must be enforced consistently across instances.
+
 ## Planned roadmap
 
 - Build a React client as an additional frontend option

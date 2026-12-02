@@ -2,7 +2,13 @@ namespace SchoolManagement.Application.Students;
 
 public interface IStudentService
 {
-    Task<IReadOnlyList<StudentDto>> GetAllAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<StudentDto>> GetAllAsync(
+        StudentListQuery query,
+        CancellationToken cancellationToken);
+
+    Task<StudentPage> SearchAsync(
+        StudentSearchQuery query,
+        CancellationToken cancellationToken);
 
     Task<StudentDto?> GetByIdAsync(int studentId, CancellationToken cancellationToken);
 

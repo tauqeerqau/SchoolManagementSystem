@@ -7,6 +7,7 @@ using SchoolManagement.Application.Students;
 using SchoolManagement.Domain;
 using SchoolManagement.IntegrationTests.Infrastructure;
 using SchoolManagement.Infrastructure.Persistence;
+using SchoolManagement.Infrastructure.Identity;
 
 namespace SchoolManagement.IntegrationTests.Students;
 
@@ -18,8 +19,8 @@ public sealed class StudentsApiTests
         using var factory = new SchoolManagementApiFactory();
         await TestDatabaseInitializer.InitializeAsync(factory);
 
-        using var client = factory.CreateAuthenticatedClient();
-        using var response = await client.GetAsync("/api/students");
+        using var client = factory.CreateAuthenticatedClient(IdentityRoleNames.Admin);
+        using var response = await client.GetAsync("/api/v1/students");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
@@ -28,6 +29,54 @@ public sealed class StudentsApiTests
 
         Assert.NotNull(students);
         Assert.Empty(students);
+    }
+
+    [Fact]
+    public async Task GetAll_WhenStudentExists_ReturnsTheExistingStudentDtoShape()
+    {
+        using var factory = new SchoolManagementApiFactory();
+        await TestDatabaseInitializer.InitializeAsync(factory);
+        await using var scope = factory.Services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<SchoolManagementDbContext>();
+        var dateOfBirth = new DateTime(2008, 6, 12);
+        var enrollmentDate = new DateTime(2025, 9, 1);
+        var student = new Student
+        {
+            FirstName = "Jordan",
+            LastName = "Rivera",
+            Email = $"jordan.rivera.{Guid.NewGuid():N}@example.com",
+            DateOfBirth = dateOfBirth,
+            EnrollmentDate = enrollmentDate,
+            IsActive = true
+        };
+
+        dbContext.Students.Add(student);
+        await dbContext.SaveChangesAsync();
+
+        try
+        {
+            using var client = factory.CreateAuthenticatedClient(IdentityRoleNames.Admin);
+            using var response = await client.GetAsync("/api/v1/students");
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var students = await response.Content.ReadFromJsonAsync<StudentDto[]>();
+            Assert.NotNull(students);
+            Assert.Contains(
+                new StudentDto(
+                    student.StudentId,
+                    "Jordan",
+                    "Rivera",
+                    student.Email,
+                    dateOfBirth,
+                    enrollmentDate,
+                    true),
+                students);
+        }
+        finally
+        {
+            dbContext.Students.Remove(student);
+            await dbContext.SaveChangesAsync();
+        }
     }
 
     [Fact]
@@ -56,8 +105,8 @@ public sealed class StudentsApiTests
 
         try
         {
-            using var client = factory.CreateAuthenticatedClient();
-            using var response = await client.GetAsync($"/api/students/{student.StudentId}");
+            using var client = factory.CreateAuthenticatedClient(IdentityRoleNames.Admin);
+            using var response = await client.GetAsync($"/api/v1/students/{student.StudentId}");
 
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
@@ -102,8 +151,8 @@ public sealed class StudentsApiTests
             nonexistentStudentId = Random.Shared.Next(1, int.MaxValue);
         }
 
-        using var client = factory.CreateAuthenticatedClient();
-        using var response = await client.GetAsync($"/api/students/{nonexistentStudentId}");
+        using var client = factory.CreateAuthenticatedClient(IdentityRoleNames.Admin);
+        using var response = await client.GetAsync($"/api/v1/students/{nonexistentStudentId}");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -193,9 +242,9 @@ public sealed class StudentsApiTests
 
         try
         {
-            using var client = factory.CreateAuthenticatedClient();
+            using var client = factory.CreateAuthenticatedClient(IdentityRoleNames.Admin);
             await ValidateTestDatabaseConnectionStringAsync(factory);
-            using var response = await client.PostAsJsonAsync("/api/students", request);
+            using var response = await client.PostAsJsonAsync("/api/v1/students", request);
 
             Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
@@ -241,9 +290,9 @@ public sealed class StudentsApiTests
         using var factory = new SchoolManagementApiFactory();
         await TestDatabaseInitializer.InitializeAsync(factory);
 
-        using var client = factory.CreateAuthenticatedClient();
+        using var client = factory.CreateAuthenticatedClient(IdentityRoleNames.Admin);
         await ValidateTestDatabaseConnectionStringAsync(factory);
-        using var response = await client.PostAsJsonAsync("/api/students", new { });
+            using var response = await client.PostAsJsonAsync("/api/v1/students", new { });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
@@ -263,9 +312,9 @@ public sealed class StudentsApiTests
         await TestDatabaseInitializer.InitializeAsync(factory);
 
         var request = CreateValidRequest("not-an-email-address");
-        using var client = factory.CreateAuthenticatedClient();
+        using var client = factory.CreateAuthenticatedClient(IdentityRoleNames.Admin);
         await ValidateTestDatabaseConnectionStringAsync(factory);
-        using var response = await client.PostAsJsonAsync("/api/students", request);
+            using var response = await client.PostAsJsonAsync("/api/v1/students", request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
@@ -285,13 +334,13 @@ public sealed class StudentsApiTests
 
         try
         {
-            using var client = factory.CreateAuthenticatedClient();
+            using var client = factory.CreateAuthenticatedClient(IdentityRoleNames.Admin);
             await ValidateTestDatabaseConnectionStringAsync(factory);
-            using var firstResponse = await client.PostAsJsonAsync("/api/students", request);
+            using var firstResponse = await client.PostAsJsonAsync("/api/v1/students", request);
             Assert.Equal(HttpStatusCode.Created, firstResponse.StatusCode);
 
             await ValidateTestDatabaseConnectionStringAsync(factory);
-            using var duplicateResponse = await client.PostAsJsonAsync("/api/students", request);
+            using var duplicateResponse = await client.PostAsJsonAsync("/api/v1/students", request);
 
             Assert.Equal(HttpStatusCode.Conflict, duplicateResponse.StatusCode);
 

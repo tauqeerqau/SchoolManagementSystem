@@ -39,8 +39,15 @@ public sealed class GetStudentsTests
 
         var studentReadStore = new FakeStudentReadStore(students);
         var studentService = FakeStudentServiceFactory.Create(readStore: studentReadStore);
+        using var cancellationSource = new CancellationTokenSource();
+        var query = new StudentListQuery
+        {
+            Name = "Ava",
+            SortBy = StudentSortField.FirstName,
+            SortDirection = StudentSortDirection.Descending
+        };
 
-        var result = await studentService.GetAllAsync(CancellationToken.None);
+        var result = await studentService.GetAllAsync(query, cancellationSource.Token);
 
         Assert.Equal(2, result.Count);
         Assert.Equal(
@@ -63,6 +70,18 @@ public sealed class GetStudentsTests
                 secondEnrollmentDate,
                 false),
             result[1]);
+        Assert.Equal(cancellationSource.Token, studentReadStore.LastGetAllCancellationToken);
+        Assert.Same(query, studentReadStore.LastGetAllQuery);
     }
 
+    [Fact]
+    public async Task ExecuteAsync_WhenStoreReturnsNoStudents_ReturnsEmptyCollection()
+    {
+        var studentReadStore = new FakeStudentReadStore([]);
+        var studentService = FakeStudentServiceFactory.Create(readStore: studentReadStore);
+
+        var result = await studentService.GetAllAsync(new StudentListQuery(), CancellationToken.None);
+
+        Assert.Empty(result);
+    }
 }

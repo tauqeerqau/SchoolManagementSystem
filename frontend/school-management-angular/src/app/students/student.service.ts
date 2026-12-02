@@ -7,7 +7,7 @@ import { StudentCreateRequest } from './student-create-request.model';
 @Injectable({ providedIn: 'root' })
 export class StudentService {
   private readonly http = inject(HttpClient);
-  private readonly studentsUrl = 'https://localhost:7149/api/students';
+  private readonly studentsUrl = 'https://localhost:7149/api/v1/students';
 
   getStudents(): Observable<Student[]> {
     return this.http.get<Student[]>(this.studentsUrl);

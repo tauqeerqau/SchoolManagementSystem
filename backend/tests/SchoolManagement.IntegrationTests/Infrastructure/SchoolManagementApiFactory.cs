@@ -5,6 +5,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net.Http.Headers;
 using SchoolManagement.Api.Authentication;
+using SchoolManagement.Infrastructure.Identity;
 
 namespace SchoolManagement.IntegrationTests.Infrastructure;
 
@@ -20,13 +21,18 @@ public sealed class SchoolManagementApiFactory : WebApplicationFactory<global::P
 
     public HttpClient CreateAuthenticatedClient()
     {
+        return CreateAuthenticatedClient(IdentityRoleNames.Student);
+    }
+
+    public HttpClient CreateAuthenticatedClient(params string[] roles)
+    {
         var client = CreateClient();
         var token = Services.GetRequiredService<IAccessTokenGenerator>().Generate(
             "integration-student",
             "integration.student@example.com",
             "Integration",
             "Student",
-            ["Student"]);
+            roles);
         client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", token.Token);
         return client;

@@ -9,8 +9,15 @@ internal sealed class FakeStudentStore(
     FakeStudentUpdateStore updateStore,
     FakeStudentDeleteStore deleteStore) : IStudentStore
 {
-    public Task<IReadOnlyList<Student>> GetAllAsync(CancellationToken cancellationToken) =>
-        readStore.GetAllAsync(cancellationToken);
+    public Task<IReadOnlyList<StudentDto>> GetAllAsync(
+        StudentListQuery query,
+        CancellationToken cancellationToken) =>
+        readStore.GetAllAsync(query, cancellationToken);
+
+    public Task<StudentPage> SearchAsync(
+        StudentSearchQuery query,
+        CancellationToken cancellationToken) =>
+        readStore.SearchAsync(query, cancellationToken);
 
     public Task<Student?> GetByIdAsync(int studentId, CancellationToken cancellationToken) =>
         readStore.GetByIdAsync(studentId, cancellationToken);

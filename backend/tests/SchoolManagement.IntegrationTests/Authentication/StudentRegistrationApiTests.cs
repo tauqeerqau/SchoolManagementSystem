@@ -20,7 +20,7 @@ public sealed class StudentRegistrationApiTests
         using var factory = CreateFactory(registration);
         using var client = factory.CreateClient();
 
-        var response = await client.PostAsJsonAsync("/api/auth/register", ValidRequest());
+        var response = await client.PostAsJsonAsync("/api/v1/auth/register", ValidRequest());
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<StudentRegistrationResponse>();
@@ -49,7 +49,7 @@ public sealed class StudentRegistrationApiTests
         var request = ValidRequest();
         request["ConfirmPassword"] = "Different!Pass1";
 
-        var response = await client.PostAsJsonAsync("/api/auth/register", request);
+        var response = await client.PostAsJsonAsync("/api/v1/auth/register", request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.False(registration.Called);
@@ -65,7 +65,7 @@ public sealed class StudentRegistrationApiTests
         var request = ValidRequest();
         request["Email"] = "not-an-email";
 
-        var response = await client.PostAsJsonAsync("/api/auth/register", request);
+        var response = await client.PostAsJsonAsync("/api/v1/auth/register", request);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.False(registration.Called);
@@ -80,7 +80,7 @@ public sealed class StudentRegistrationApiTests
         using var client = factory.CreateClient();
 
         var response = await client.PostAsJsonAsync(
-            "/api/auth/register",
+            "/api/v1/auth/register",
             new Dictionary<string, string>());
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -99,7 +99,7 @@ public sealed class StudentRegistrationApiTests
         using var factory = CreateFactory(registration);
         using var client = factory.CreateClient();
 
-        var response = await client.PostAsJsonAsync("/api/auth/register", ValidRequest());
+        var response = await client.PostAsJsonAsync("/api/v1/auth/register", ValidRequest());
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var json = await response.Content.ReadAsStringAsync();
@@ -116,7 +116,7 @@ public sealed class StudentRegistrationApiTests
         using var factory = CreateFactory(registration);
         using var client = factory.CreateClient();
 
-        var response = await client.PostAsJsonAsync("/api/auth/register", ValidRequest());
+        var response = await client.PostAsJsonAsync("/api/v1/auth/register", ValidRequest());
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         var json = await response.Content.ReadAsStringAsync();
@@ -137,7 +137,7 @@ public sealed class StudentRegistrationApiTests
         var request = ValidRequest();
         request["Role"] = role;
 
-        var response = await client.PostAsJsonAsync("/api/auth/register", request);
+        var response = await client.PostAsJsonAsync("/api/v1/auth/register", request);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.Null(typeof(StudentRegistrationRequest).GetProperty("Role"));

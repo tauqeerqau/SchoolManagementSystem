@@ -6,6 +6,8 @@ using SchoolManagement.Application.Authentication;
 using SchoolManagement.Application.Students;
 using SchoolManagement.Infrastructure.Persistence;
 using SchoolManagement.Infrastructure.Identity;
+using SchoolManagement.Application.Enrollments;
+using SchoolManagement.Infrastructure.Background;
 
 namespace SchoolManagement.Infrastructure;
 
@@ -16,6 +18,8 @@ public static class DependencyInjection
         IConfiguration configuration)
     {
         services.AddScoped<IStudentStore, StudentStore>();
+        services.AddScoped<IEnrollmentStore, EnrollmentStore>();
+        services.AddSingleton<IEnrollmentNotificationQueue, ChannelEnrollmentNotificationQueue>();
 
         services.AddIdentityCore<ApplicationUser>()
             .AddRoles<IdentityRole>()

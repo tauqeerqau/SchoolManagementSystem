@@ -39,7 +39,7 @@ public sealed class StudentApiAuthorizationTests
             "Bearer",
             "invalid.token.value");
 
-        using var response = await client.GetAsync("/api/students");
+        using var response = await client.GetAsync("/api/v1/students");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -50,7 +50,7 @@ public sealed class StudentApiAuthorizationTests
         using var factory = new ProtectedApiFactory();
         using var client = factory.CreateClient();
         var loginResponse = await client.PostAsJsonAsync(
-            "/api/auth/login",
+            "/api/v1/auth/login",
             new LoginRequest(LoginEmail, LoginPassword));
         Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
         var login = await loginResponse.Content.ReadFromJsonAsync<LoginApiResponse>();
@@ -99,7 +99,7 @@ public sealed class StudentApiAuthorizationTests
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsJsonAsync(
-            "/api/auth/register",
+            "/api/v1/auth/register",
             new StudentRegistrationRequest
             {
                 FirstName = "Taylor",
@@ -119,7 +119,7 @@ public sealed class StudentApiAuthorizationTests
         using var client = factory.CreateClient();
 
         using var response = await client.PostAsJsonAsync(
-            "/api/auth/login",
+            "/api/v1/auth/login",
             new LoginRequest(LoginEmail, LoginPassword));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -128,27 +128,27 @@ public sealed class StudentApiAuthorizationTests
     private static async Task<HttpStatusCode[]> SendAllStudentRequestsAsync(HttpClient client)
     {
         var responses = new List<HttpStatusCode>();
-        using (var getAll = await client.GetAsync("/api/students"))
+        using (var getAll = await client.GetAsync("/api/v1/students"))
         {
             responses.Add(getAll.StatusCode);
         }
 
-        using (var getById = await client.GetAsync("/api/students/1"))
+        using (var getById = await client.GetAsync("/api/v1/students/1"))
         {
             responses.Add(getById.StatusCode);
         }
 
-        using (var create = await client.PostAsJsonAsync("/api/students", CreateStudentRequest()))
+        using (var create = await client.PostAsJsonAsync("/api/v1/students", CreateStudentRequest()))
         {
             responses.Add(create.StatusCode);
         }
 
-        using (var update = await client.PutAsJsonAsync("/api/students/1", CreateStudentRequest()))
+        using (var update = await client.PutAsJsonAsync("/api/v1/students/1", CreateStudentRequest()))
         {
             responses.Add(update.StatusCode);
         }
 
-        using (var delete = await client.DeleteAsync("/api/students/1"))
+        using (var delete = await client.DeleteAsync("/api/v1/students/1"))
         {
             responses.Add(delete.StatusCode);
         }
@@ -206,8 +206,15 @@ public sealed class StudentApiAuthorizationTests
 
     private sealed class FakeStudentService : IStudentService
     {
-        public Task<IReadOnlyList<StudentDto>> GetAllAsync(CancellationToken cancellationToken) =>
+        public Task<IReadOnlyList<StudentDto>> GetAllAsync(
+            StudentListQuery query,
+            CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<StudentDto>>([]);
+
+        public Task<StudentPage> SearchAsync(
+            StudentSearchQuery query,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(new StudentPage([], query.PageNumber, query.PageSize, 0));
 
         public Task<StudentDto?> GetByIdAsync(int studentId, CancellationToken cancellationToken) =>
             Task.FromResult<StudentDto?>(CreateStudentDto(studentId));
