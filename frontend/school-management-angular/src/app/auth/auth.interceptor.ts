@@ -14,7 +14,7 @@ function isProtectedApiRequest(url: string): boolean {
     }
 
     const endpoint = requestUrl.pathname.slice(apiBase.pathname.length).replace(/\/+$/, '').toLowerCase();
-    return endpoint !== '/auth/login' && endpoint !== '/auth/register';
+    return endpoint !== '/auth/login';
   } catch {
     return false;
   }

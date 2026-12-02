@@ -79,19 +79,19 @@ public sealed class AuthenticationControllerLoginTests
         FakeUserAuthenticator authenticator,
         FakeAccessTokenGenerator tokenGenerator) =>
         new(
-            new RegisterStudent(new UnusedStudentAccountRegistration()),
+            new RegisterAdmin(new UnusedAdminAccountRegistration()),
             new AuthenticateUser(authenticator),
             tokenGenerator);
 
-    private sealed class UnusedStudentAccountRegistration : IStudentAccountRegistration
+    private sealed class UnusedAdminAccountRegistration : IAdminAccountRegistration
     {
-        public Task<StudentAccountRegistrationResult> CreateStudentAccountAsync(
+        public Task<AdminAccountRegistrationResult> CreateAdminAccountAsync(
             string firstName,
             string lastName,
             string email,
             string password,
             CancellationToken cancellationToken) =>
-            Task.FromResult(StudentAccountRegistrationResult.Failed());
+            Task.FromResult(AdminAccountRegistrationResult.Failed());
     }
 
     private sealed class FakeUserAuthenticator(LoginResponse? response) : IUserAuthenticator

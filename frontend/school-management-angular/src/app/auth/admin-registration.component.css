@@ -1,0 +1,15 @@
+.registration-page { min-height: calc(100vh - 64px); display: grid; place-items: center; padding: 24px; background: #f3f6fa; }
+.registration-card { width: min(100%, 520px); padding: 32px; border: 1px solid #e1e7ef; border-radius: 14px; background: #fff; box-shadow: 0 16px 48px #13243a12; }
+.back-link { color: #245f98; text-decoration: none; }
+.eyebrow { margin: 24px 0 8px; color: #41658b; font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
+h1 { margin: 0; color: #17283d; }
+.subtitle { margin: 8px 0 20px; color: #617185; }
+form { display: grid; gap: 8px; }
+label { margin-top: 6px; color: #25364a; font-weight: 600; }
+input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 7px; font: inherit; }
+input:focus { outline: 3px solid #d9eaff; border-color: #3478bd; }
+button { margin-top: 12px; padding: 12px; border: 0; border-radius: 7px; background: #245f98; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .65; cursor: wait; }
+.field-error, .api-errors { margin: 0; color: #a12c2c; font-size: .875rem; }
+.api-errors { padding: 8px 12px; border-radius: 6px; background: #fff0f0; }
+.success { padding: 12px; border-radius: 6px; background: #effaf3; color: #1d6436; }

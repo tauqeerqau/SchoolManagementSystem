@@ -4,6 +4,7 @@ using Asp.Versioning;
 using Microsoft.AspNetCore.RateLimiting;
 using SchoolManagement.Api.Authentication;
 using SchoolManagement.Application.Authentication;
+using SchoolManagement.Infrastructure.Identity;
 
 namespace SchoolManagement.Api.Controllers;
 
@@ -11,7 +12,7 @@ namespace SchoolManagement.Api.Controllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/auth")]
 public sealed class AuthenticationController(
-    RegisterStudent registerStudent,
+    RegisterAdmin registerAdmin,
     AuthenticateUser authenticateUser,
     IAccessTokenGenerator accessTokenGenerator) : ControllerBase
 {
@@ -54,28 +55,30 @@ public sealed class AuthenticationController(
     }
 
     [HttpPost("register")]
-    [AllowAnonymous]
+    [Authorize(Roles = IdentityRoleNames.Admin)]
     [EnableRateLimiting("RegistrationPolicy")]
-    [ProducesResponseType<StudentRegistrationResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<AdminRegistrationResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Register(
-        StudentRegistrationRequest request,
+        AdminRegistrationRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await registerStudent.ExecuteAsync(request, cancellationToken);
+        var result = await registerAdmin.ExecuteAsync(request, cancellationToken);
 
         return result.Status switch
         {
-            StudentRegistrationStatus.Succeeded =>
+            AdminRegistrationStatus.Succeeded =>
                 StatusCode(StatusCodes.Status201Created, result.Response),
-            StudentRegistrationStatus.DuplicateEmail => Conflict(new ProblemDetails
+            AdminRegistrationStatus.DuplicateEmail => Conflict(new ProblemDetails
             {
                 Status = StatusCodes.Status409Conflict,
                 Title = "Registration could not be completed.",
                 Detail = "Review the submitted information and try again."
             }),
-            StudentRegistrationStatus.ValidationFailed => BadRequest(
+            AdminRegistrationStatus.ValidationFailed => BadRequest(
                 CreateValidationProblem(result.ValidationErrors)),
             _ => Problem(
                 statusCode: StatusCodes.Status500InternalServerError,

@@ -3,6 +3,9 @@
     <a class="brand" routerLink="/students">School Management</a>
     <div class="account">
       <span>{{ authentication.currentUser()?.firstName }} {{ authentication.currentUser()?.lastName }}</span>
+      @if (authentication.hasAnyRole(['Admin'])) {
+        <a routerLink="/admin/register">Register Admin</a>
+      }
       <button type="button" (click)="logout()">Sign out</button>
     </div>
   </header>

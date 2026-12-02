@@ -24,7 +24,7 @@ const string AngularDevelopment = "AngularDevelopment";
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<IStudentService, StudentService>();
-builder.Services.AddScoped<RegisterStudent>();
+builder.Services.AddScoped<RegisterAdmin>();
 builder.Services.AddScoped<AuthenticateUser>();
 builder.Services.AddScoped<EnrollStudentInCourse>();
 builder.Services.AddHostedService<EnrollmentNotificationBackgroundService>();
@@ -144,6 +144,28 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+if (args.Contains("--bootstrap-admin", StringComparer.Ordinal))
+{
+    var credentials = new AdminBootstrapCredentials(
+        RequiredBootstrapValue(builder.Configuration, "FirstName"),
+        RequiredBootstrapValue(builder.Configuration, "LastName"),
+        RequiredBootstrapValue(builder.Configuration, "Email"),
+        RequiredBootstrapValue(builder.Configuration, "Password"));
+
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider
+        .GetRequiredService<IIdentityRoleProvisioner>()
+        .ProvisionAsync();
+    var bootstrapStatus = await scope.ServiceProvider
+        .GetRequiredService<AdminAccountBootstrapper>()
+        .BootstrapAsync(credentials);
+    Console.WriteLine(bootstrapStatus == AdminBootstrapStatus.Created
+        ? "Initial Admin account created. Remove the bootstrap credentials from the environment or secret store."
+        : "An Admin account already exists; no account was created.");
+    await app.DisposeAsync();
+    return;
+}
+
 app.UseExceptionHandler();
 app.UseSwagger();
 app.UseSwaggerUI(options =>
@@ -175,5 +197,14 @@ app.Run();
 
 static string GetClientPartitionKey(HttpContext context) =>
     context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+static string RequiredBootstrapValue(IConfiguration configuration, string name)
+{
+    var value = configuration[$"Identity:AdminBootstrap:{name}"];
+    return !string.IsNullOrWhiteSpace(value)
+        ? value
+        : throw new InvalidOperationException(
+            $"Identity:AdminBootstrap:{name} is required when --bootstrap-admin is used.");
+}
 
 public partial class Program { }

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SchoolManagement.Application.Authentication;
 
-public sealed class StudentRegistrationRequest
+public sealed class AdminRegistrationRequest
 {
     [Required]
     [StringLength(100)]

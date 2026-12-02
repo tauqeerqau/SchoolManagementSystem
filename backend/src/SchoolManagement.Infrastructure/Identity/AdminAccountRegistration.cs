@@ -5,10 +5,10 @@ using SchoolManagement.Application.Authentication;
 
 namespace SchoolManagement.Infrastructure.Identity;
 
-public sealed class StudentAccountRegistration(
-    UserManager<ApplicationUser> userManager) : IStudentAccountRegistration
+public sealed class AdminAccountRegistration(
+    UserManager<ApplicationUser> userManager) : IAdminAccountRegistration
 {
-    public async Task<StudentAccountRegistrationResult> CreateStudentAccountAsync(
+    public async Task<AdminAccountRegistrationResult> CreateAdminAccountAsync(
         string firstName,
         string lastName,
         string email,
@@ -32,7 +32,7 @@ public sealed class StudentAccountRegistration(
         }
         catch (DbUpdateException exception) when (IsDuplicateEmailViolation(exception))
         {
-            return StudentAccountRegistrationResult.DuplicateEmail();
+            return AdminAccountRegistrationResult.DuplicateEmail();
         }
 
         if (!createResult.Succeeded)
@@ -43,21 +43,21 @@ public sealed class StudentAccountRegistration(
         IdentityResult roleResult;
         try
         {
-            roleResult = await userManager.AddToRoleAsync(user, IdentityRoleNames.Student);
+            roleResult = await userManager.AddToRoleAsync(user, IdentityRoleNames.Admin);
         }
         catch (Exception)
         {
             await RemovePartiallyCreatedUserAsync(user);
-            return StudentAccountRegistrationResult.Failed();
+            return AdminAccountRegistrationResult.Failed();
         }
 
         if (!roleResult.Succeeded)
         {
             await RemovePartiallyCreatedUserAsync(user);
-            return StudentAccountRegistrationResult.Failed();
+            return AdminAccountRegistrationResult.Failed();
         }
 
-        return StudentAccountRegistrationResult.Created(user.Id);
+        return AdminAccountRegistrationResult.Created(user.Id);
     }
 
     private async Task RemovePartiallyCreatedUserAsync(ApplicationUser user)
@@ -65,18 +65,18 @@ public sealed class StudentAccountRegistration(
         var cleanupResult = await userManager.DeleteAsync(user);
         if (!cleanupResult.Succeeded)
         {
-            throw new InvalidOperationException("Student account provisioning failed.");
+            throw new InvalidOperationException("Admin account provisioning failed.");
         }
     }
 
-    private static StudentAccountRegistrationResult MapIdentityErrors(
+    private static AdminAccountRegistrationResult MapIdentityErrors(
         IEnumerable<IdentityError> identityErrors)
     {
         var errors = identityErrors.ToArray();
 
         if (errors.Any(error => error.Code is "DuplicateEmail" or "DuplicateUserName"))
         {
-            return StudentAccountRegistrationResult.DuplicateEmail();
+            return AdminAccountRegistrationResult.DuplicateEmail();
         }
 
         var validationErrors = new Dictionary<string, List<string>>();
@@ -97,13 +97,13 @@ public sealed class StudentAccountRegistration(
 
         if (validationErrors.Count > 0)
         {
-            return StudentAccountRegistrationResult.ValidationFailed(
+            return AdminAccountRegistrationResult.ValidationFailed(
                 validationErrors.ToDictionary(
                     pair => pair.Key,
                     pair => pair.Value.Distinct().ToArray()));
         }
 
-        return StudentAccountRegistrationResult.Failed();
+        return AdminAccountRegistrationResult.Failed();
     }
 
     private static void AddValidationError(

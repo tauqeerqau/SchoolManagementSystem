@@ -29,7 +29,8 @@ public static class DependencyInjection
             options.User.RequireUniqueEmail = true;
         });
 
-        services.AddScoped<IStudentAccountRegistration, StudentAccountRegistration>();
+        services.AddScoped<IAdminAccountRegistration, AdminAccountRegistration>();
+        services.AddScoped<AdminAccountBootstrapper>();
         services.AddScoped<IUserAuthenticator, IdentityUserAuthenticator>();
         services.AddScoped<IIdentityRoleProvisioner, IdentityRoleProvisioner>();
 

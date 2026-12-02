@@ -109,6 +109,11 @@ describe('authInterceptor', () => {
     const students = http.expectOne(`${API_BASE_URL}/students`);
     expect(students.request.headers.get('Authorization')).toBe('Bearer test.jwt.token');
     students.flush([]);
+
+    TestBed.inject(HttpClient).post(`${API_BASE_URL}/auth/register`, {}).subscribe();
+    const registration = http.expectOne(`${API_BASE_URL}/auth/register`);
+    expect(registration.request.headers.get('Authorization')).toBe('Bearer test.jwt.token');
+    registration.flush({});
   });
 
   it('does not attach credentials to requests outside the configured API origin', () => {

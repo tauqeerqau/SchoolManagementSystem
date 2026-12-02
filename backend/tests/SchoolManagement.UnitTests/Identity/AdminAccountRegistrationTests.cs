@@ -8,16 +8,16 @@ using SchoolManagement.UnitTests.Fakes;
 
 namespace SchoolManagement.UnitTests.Identity;
 
-public sealed class StudentAccountRegistrationTests
+public sealed class AdminAccountRegistrationTests
 {
     [Fact]
-    public async Task CreateStudentAccountAsync_CreatesHashedPasswordAndAssignsOnlyStudentRole()
+    public async Task CreateAdminAccountAsync_CreatesHashedPasswordAndAssignsOnlyAdminRole()
     {
         var store = new InMemoryIdentityUserStore();
         var userManager = CreateUserManager(store);
-        var registration = new StudentAccountRegistration(userManager);
+        var registration = new AdminAccountRegistration(userManager);
 
-        var result = await registration.CreateStudentAccountAsync(
+        var result = await registration.CreateAdminAccountAsync(
             "Ava",
             "Patel",
             "ava.patel@example.com",
@@ -25,7 +25,7 @@ public sealed class StudentAccountRegistrationTests
             CancellationToken.None);
 
         var user = Assert.Single(store.Users);
-        Assert.Equal(StudentAccountRegistrationStatus.Created, result.Status);
+        Assert.Equal(AdminAccountRegistrationStatus.Created, result.Status);
         Assert.Equal(user.Id, result.UserId);
         Assert.Equal("Ava", user.FirstName);
         Assert.Equal("Patel", user.LastName);
@@ -38,26 +38,26 @@ public sealed class StudentAccountRegistrationTests
                 user,
                 user.PasswordHash!,
                 "V3ryStr0ng!Pass"));
-        Assert.True(await userManager.IsInRoleAsync(user, IdentityRoleNames.Student));
-        Assert.False(await userManager.IsInRoleAsync(user, IdentityRoleNames.Admin));
+        Assert.True(await userManager.IsInRoleAsync(user, IdentityRoleNames.Admin));
+        Assert.False(await userManager.IsInRoleAsync(user, IdentityRoleNames.Student));
         Assert.False(await userManager.IsInRoleAsync(user, IdentityRoleNames.Teacher));
-        Assert.Null(typeof(StudentRegistrationRequest).GetProperty("Role"));
+        Assert.Null(typeof(AdminRegistrationRequest).GetProperty("Role"));
     }
 
     [Fact]
-    public async Task CreateStudentAccountAsync_WeakPasswordReturnsSafeValidationFailure()
+    public async Task CreateAdminAccountAsync_WeakPasswordReturnsSafeValidationFailure()
     {
         var store = new InMemoryIdentityUserStore();
-        var registration = new StudentAccountRegistration(CreateUserManager(store));
+        var registration = new AdminAccountRegistration(CreateUserManager(store));
 
-        var result = await registration.CreateStudentAccountAsync(
+        var result = await registration.CreateAdminAccountAsync(
             "Ava",
             "Patel",
             "ava.patel@example.com",
             "weak",
             CancellationToken.None);
 
-        Assert.Equal(StudentAccountRegistrationStatus.ValidationFailed, result.Status);
+        Assert.Equal(AdminAccountRegistrationStatus.ValidationFailed, result.Status);
         Assert.Contains("Password", result.ValidationErrors.Keys);
         Assert.All(
             result.ValidationErrors.Values.SelectMany(messages => messages),
@@ -68,45 +68,74 @@ public sealed class StudentAccountRegistrationTests
     }
 
     [Fact]
-    public async Task CreateStudentAccountAsync_DuplicateEmailReturnsGenericDuplicateOutcome()
+    public async Task CreateAdminAccountAsync_DuplicateEmailReturnsGenericDuplicateOutcome()
     {
         var store = new InMemoryIdentityUserStore();
-        var registration = new StudentAccountRegistration(CreateUserManager(store));
+        var registration = new AdminAccountRegistration(CreateUserManager(store));
 
-        var firstResult = await registration.CreateStudentAccountAsync(
+        var firstResult = await registration.CreateAdminAccountAsync(
             "Ava",
             "Patel",
             "ava.patel@example.com",
             "V3ryStr0ng!Pass",
             CancellationToken.None);
-        var duplicateResult = await registration.CreateStudentAccountAsync(
+        var duplicateResult = await registration.CreateAdminAccountAsync(
             "Another",
             "Person",
             "AVA.PATEL@example.com",
             "V3ryStr0ng!Pass",
             CancellationToken.None);
 
-        Assert.Equal(StudentAccountRegistrationStatus.Created, firstResult.Status);
-        Assert.Equal(StudentAccountRegistrationStatus.DuplicateEmail, duplicateResult.Status);
+        Assert.Equal(AdminAccountRegistrationStatus.Created, firstResult.Status);
+        Assert.Equal(AdminAccountRegistrationStatus.DuplicateEmail, duplicateResult.Status);
         Assert.Empty(duplicateResult.ValidationErrors);
         Assert.Single(store.Users);
     }
 
     [Fact]
-    public async Task CreateStudentAccountAsync_RoleAssignmentFailureRemovesCreatedUser()
+    public async Task CreateAdminAccountAsync_RoleAssignmentFailureRemovesCreatedUser()
     {
         var store = new InMemoryIdentityUserStore { FailRoleAssignment = true };
-        var registration = new StudentAccountRegistration(CreateUserManager(store));
+        var registration = new AdminAccountRegistration(CreateUserManager(store));
 
-        var result = await registration.CreateStudentAccountAsync(
+        var result = await registration.CreateAdminAccountAsync(
             "Ava",
             "Patel",
             "ava.patel@example.com",
             "V3ryStr0ng!Pass",
             CancellationToken.None);
 
-        Assert.Equal(StudentAccountRegistrationStatus.Failed, result.Status);
+        Assert.Equal(AdminAccountRegistrationStatus.Failed, result.Status);
         Assert.Empty(store.Users);
+    }
+
+    [Fact]
+    public async Task BootstrapAsync_CreatesFirstAdminAndDoesNotCreateAnotherOnRepeat()
+    {
+        var store = new InMemoryIdentityUserStore();
+        var userManager = CreateUserManager(store);
+        var bootstrapper = new AdminAccountBootstrapper(
+            userManager,
+            new AdminAccountRegistration(userManager));
+        var credentials = new AdminBootstrapCredentials(
+            "Ava", "Patel", "ava.patel@example.com", "V3ryStr0ng!Pass");
+
+        var firstResult = await bootstrapper.BootstrapAsync(credentials);
+        var secondResult = await bootstrapper.BootstrapAsync(credentials);
+
+        var user = Assert.Single(store.Users);
+        Assert.Equal(AdminBootstrapStatus.Created, firstResult);
+        Assert.Equal(AdminBootstrapStatus.AlreadyConfigured, secondResult);
+        Assert.True(await userManager.IsInRoleAsync(user, IdentityRoleNames.Admin));
+        Assert.NotEqual(credentials.Password, user.PasswordHash);
+
+        var login = await new AuthenticateUser(new IdentityUserAuthenticator(userManager)).ExecuteAsync(
+            new LoginRequest(credentials.Email, credentials.Password),
+            CancellationToken.None);
+        Assert.Equal(LoginStatus.Succeeded, login.Status);
+        Assert.Contains(
+            login.Response!.Roles,
+            role => string.Equals(role, IdentityRoleNames.Admin, StringComparison.OrdinalIgnoreCase));
     }
 
     private static UserManager<ApplicationUser> CreateUserManager(

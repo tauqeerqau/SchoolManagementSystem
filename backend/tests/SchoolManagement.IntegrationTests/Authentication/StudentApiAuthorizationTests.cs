@@ -93,26 +93,6 @@ public sealed class StudentApiAuthorizationTests
     }
 
     [Fact]
-    public async Task Registration_RemainsAccessibleWithoutToken()
-    {
-        using var factory = new ProtectedApiFactory();
-        using var client = factory.CreateClient();
-
-        using var response = await client.PostAsJsonAsync(
-            "/api/v1/auth/register",
-            new StudentRegistrationRequest
-            {
-                FirstName = "Taylor",
-                LastName = "Student",
-                Email = "taylor@example.com",
-                Password = LoginPassword,
-                ConfirmPassword = LoginPassword
-            });
-
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-    }
-
-    [Fact]
     public async Task Login_RemainsAccessibleWithoutToken()
     {
         using var factory = new ProtectedApiFactory();
@@ -196,8 +176,8 @@ public sealed class StudentApiAuthorizationTests
             {
                 services.RemoveAll<IStudentService>();
                 services.AddSingleton<IStudentService, FakeStudentService>();
-                services.RemoveAll<IStudentAccountRegistration>();
-                services.AddSingleton<IStudentAccountRegistration, FakeStudentAccountRegistration>();
+                services.RemoveAll<IAdminAccountRegistration>();
+                services.AddSingleton<IAdminAccountRegistration, FakeAdminAccountRegistration>();
                 services.RemoveAll<IUserAuthenticator>();
                 services.AddSingleton<IUserAuthenticator, FakeUserAuthenticator>();
             });
@@ -243,15 +223,15 @@ public sealed class StudentApiAuthorizationTests
             true);
     }
 
-    private sealed class FakeStudentAccountRegistration : IStudentAccountRegistration
+    private sealed class FakeAdminAccountRegistration : IAdminAccountRegistration
     {
-        public Task<StudentAccountRegistrationResult> CreateStudentAccountAsync(
+        public Task<AdminAccountRegistrationResult> CreateAdminAccountAsync(
             string firstName,
             string lastName,
             string email,
             string password,
             CancellationToken cancellationToken) =>
-            Task.FromResult(StudentAccountRegistrationResult.Created("registered-user"));
+            Task.FromResult(AdminAccountRegistrationResult.Created("registered-user"));
     }
 
     private sealed class FakeUserAuthenticator : IUserAuthenticator

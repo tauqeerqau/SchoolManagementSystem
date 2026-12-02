@@ -15,8 +15,8 @@ public sealed class IdentityUserAuthenticatorTests
     {
         var store = new InMemoryIdentityUserStore();
         var userManager = CreateUserManager(store);
-        var registration = new StudentAccountRegistration(userManager);
-        await registration.CreateStudentAccountAsync("Ava", "Patel", "ava.patel@example.com", "V3ryStr0ng!Pass", CancellationToken.None);
+        var registration = new AdminAccountRegistration(userManager);
+        await registration.CreateAdminAccountAsync("Ava", "Patel", "ava.patel@example.com", "V3ryStr0ng!Pass", CancellationToken.None);
         var authenticateUser = new AuthenticateUser(new IdentityUserAuthenticator(userManager));
 
         var result = await authenticateUser.ExecuteAsync(
@@ -30,7 +30,7 @@ public sealed class IdentityUserAuthenticatorTests
         Assert.Equal("ava.patel@example.com", result.Response.Email);
         Assert.Equal("Ava", result.Response.FirstName);
         Assert.Equal("Patel", result.Response.LastName);
-        Assert.Equal(["STUDENT"], result.Response.Roles);
+        Assert.Equal(["ADMIN"], result.Response.Roles);
         Assert.DoesNotContain("Password", typeof(LoginResponse).GetProperties().Select(p => p.Name));
         Assert.DoesNotContain("PasswordHash", typeof(LoginResponse).GetProperties().Select(p => p.Name));
     }
@@ -44,8 +44,8 @@ public sealed class IdentityUserAuthenticatorTests
     {
         var store = new InMemoryIdentityUserStore();
         var userManager = CreateUserManager(store);
-        var registration = new StudentAccountRegistration(userManager);
-        await registration.CreateStudentAccountAsync("Ava", "Patel", "ava.patel@example.com", "V3ryStr0ng!Pass", CancellationToken.None);
+        var registration = new AdminAccountRegistration(userManager);
+        await registration.CreateAdminAccountAsync("Ava", "Patel", "ava.patel@example.com", "V3ryStr0ng!Pass", CancellationToken.None);
         var authenticateUser = new AuthenticateUser(new IdentityUserAuthenticator(userManager));
 
         var result = await authenticateUser.ExecuteAsync(

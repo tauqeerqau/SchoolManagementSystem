@@ -1,6 +1,6 @@
 # School Management System
 
-A school management application with an ASP.NET Core Web API backend and an Angular web client. The current implementation focuses on student records and student account registration, with persistence and automated tests in the backend.
+A school management application with an ASP.NET Core Web API backend and an Angular web client. The current implementation focuses on student records and Admin account management, with persistence and automated tests in the backend.
 
 ## Architecture
 
@@ -39,10 +39,12 @@ The backend separates API, application, domain, and infrastructure responsibilit
 ## Implemented features
 
 - Student record create, read, update, and delete API operations
-- Student account registration and identity persistence
+- Admin account registration and identity persistence
 - Database schema migrations for student and identity data
 - Backend unit and integration test projects
-- Angular student list, detail, and add-student screens
+- Angular login, Admin registration, student list, detail, and add-student screens
+
+See [Admin account bootstrap and registration](docs/admin-account-bootstrap.md) for the controlled first-Admin setup and subsequent registration flow.
 
 ## API rate limiting
 

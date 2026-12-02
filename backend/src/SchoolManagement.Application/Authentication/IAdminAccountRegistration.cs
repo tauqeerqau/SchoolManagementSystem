@@ -1,8 +1,8 @@
 namespace SchoolManagement.Application.Authentication;
 
-public interface IStudentAccountRegistration
+public interface IAdminAccountRegistration
 {
-    Task<StudentAccountRegistrationResult> CreateStudentAccountAsync(
+    Task<AdminAccountRegistrationResult> CreateAdminAccountAsync(
         string firstName,
         string lastName,
         string email,
