@@ -12,6 +12,8 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.14" />
+    <PackageReference Include="Google.GenAI" Version="2.2.0" />
+    <PackageReference Include="Microsoft.Extensions.AI" Version="10.11.1" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="9.0.21">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using SchoolManagement.Application.Students;
+using SchoolManagement.Application.AI;
 
 namespace SchoolManagement.Api.ExceptionHandling;
 
@@ -13,12 +14,21 @@ public sealed class GlobalExceptionHandler(
         Exception exception,
         CancellationToken cancellationToken)
     {
+        if (exception is OperationCanceledException)
+        {
+            return false;
+        }
+
         var (statusCode, title, detail) = exception switch
         {
             DuplicateStudentEmailException => (
                 StatusCodes.Status409Conflict,
                 "Email already in use.",
                 "A student with this email address already exists."),
+            AiProviderUnavailableException => (
+                StatusCodes.Status503ServiceUnavailable,
+                "AI service unavailable.",
+                "The AI service could not complete the request. Please try again later."),
             _ => (
                 StatusCodes.Status500InternalServerError,
                 "An unexpected error occurred.",
